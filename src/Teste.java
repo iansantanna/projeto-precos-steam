@@ -9,15 +9,15 @@ public class Teste {
 
         String[] jogos = {"1174180", "570", "1057090"};
 
-        for(int i = 0; i < jogos.length; i++){
+        for (int i = 0; i < jogos.length; i++) {
             System.out.println(buscarPreco(jogos[i]));
         }
 
 
     }
 
-    public static String buscarPreco(String idJogo) throws Exception{
-        String endereco = "https://store.steampowered.com/api/appdetails?appids=" + idJogo + "&cc=br&filters=price_overview";
+    public static String buscarPreco(String idJogo) throws Exception {
+        String endereco = "https://store.steampowered.com/api/appdetails?appids=" + idJogo + "&cc=br";
 
 
         HttpClient navegador = HttpClient.newHttpClient();
@@ -27,18 +27,28 @@ public class Teste {
 
         int codigo = resposta.statusCode();
         String texto = resposta.body();
+        int posicaoNome = texto.indexOf("name\":\"");
 
         int posicao = texto.indexOf("final_formatted");
 
-        if(posicao < 0){
+        if (posicao < 0) {
             return "Sem preço";
         }
 
         String pedaco = texto.substring((posicao));
 
 
-        int inicio = pedaco.indexOf("R");
-        int fim = pedaco.indexOf("}") - 1;
-        return pedaco.substring(inicio, fim);
+        String pedacoNome = texto.substring(posicaoNome + 7);
+        int fimNome = pedacoNome.indexOf("\"" );
+
+        String nome = pedacoNome.substring(0, fimNome);
+
+
+
+        int inicioPreco = pedaco.indexOf("R");
+        int fimPreco = pedaco.indexOf("}") - 1;
+        return nome + " - " + pedaco.substring(inicioPreco, fimPreco);
+
+
     }
 }
