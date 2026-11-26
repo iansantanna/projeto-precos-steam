@@ -5,12 +5,36 @@ import java.net.http.HttpResponse;
 
 public class Teste {
     public static void main(String[] args) throws Exception {
-        String endereco = "https://store.steampowered.com/api/appdetails?appids=1057090&cc=br&filters=price_overview";
+
+        System.out.println(buscarPreco("1174180"));
+
+
+
+    }
+
+    public static String buscarPreco(String idJogo) throws Exception{
+        String endereco = "https://store.steampowered.com/api/appdetails?appids=" + idJogo + "&cc=br&filters=price_overview";
 
 
         HttpClient navegador = HttpClient.newHttpClient();
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco)).build();
         HttpResponse<String> resposta = navegador.send(pedido, HttpResponse.BodyHandlers.ofString());
-        System.out.println(resposta.body());
+
+
+        int codigo = resposta.statusCode();
+        String texto = resposta.body();
+
+        int posicao = texto.indexOf("final_formatted");
+
+        if(posicao < 0){
+            return "Sem preço";
+        }
+
+        String pedaco = texto.substring((posicao));
+
+
+        int inicio = pedaco.indexOf("R");
+        int fim = pedaco.indexOf("}") - 1;
+        return pedaco.substring(inicio, fim);
     }
 }
