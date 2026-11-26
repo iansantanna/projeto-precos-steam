@@ -6,8 +6,12 @@ import java.net.http.HttpResponse;
 public class Teste {
     public static void main(String[] args) throws Exception {
 
-        System.out.println(buscarPreco("1174180"));
 
+        String[] jogos = {"1174180", "570", "1057090"};
+
+        for(int i = 0; i < jogos.length; i++){
+            System.out.println(buscarPreco(jogos[i]));
+        }
 
 
     }
