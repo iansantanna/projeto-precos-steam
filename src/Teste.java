@@ -29,19 +29,19 @@ public class Teste {
         String texto = resposta.body();
         int posicaoNome = texto.indexOf("name\":\"");
 
-        int posicao = texto.indexOf("final_formatted");
-
-        if (posicao < 0) {
-            return "Sem preço";
-        }
-
-        String pedaco = texto.substring((posicao));
-
-
         String pedacoNome = texto.substring(posicaoNome + 7);
         int fimNome = pedacoNome.indexOf("\"" );
 
         String nome = pedacoNome.substring(0, fimNome);
+
+
+        int posicao = texto.indexOf("final_formatted");
+
+        if (posicao < 0) {
+            return nome + " - " + "Sem preço";
+        }
+
+        String pedaco = texto.substring((posicao));
 
 
 
