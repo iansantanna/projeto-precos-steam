@@ -5,50 +5,93 @@ import java.net.http.HttpResponse;
 
 public class Steam {
     public static Jogo buscarJogo(String idJogo) throws Exception {
+
+        //endereco -> API da steam que busca informações dos jogos
+        //&cc=br -> pede o preço do jogo em real(country code)
+        //idJogo -> variável que recebe o ID de um jogo
         String endereco = "https://store.steampowered.com/api/appdetails?appids=" + idJogo + "&cc=br";
 
-
+        //cria o navegador por onde vai ser enviado o pedido/o link vai ser aberto
         HttpClient navegador = HttpClient.newHttpClient();
+
+        //montagem do pedido já com o ID do jogo, requisitando as informações do jogo para a API da Steam
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco)).build();
+
+        //o navegador envia o pedido e a resposta guarda as informações que foram recebidas
         HttpResponse<String> resposta = navegador.send(pedido, HttpResponse.BodyHandlers.ofString());
 
 
+        //resposta.body pega somente o texto da variável resposta
         String texto = resposta.body();
-        int posicaoNome = texto.indexOf("name\":\"");
-        int posicaoDesconto = texto.indexOf("discount_percent");
 
-        String pedacoNome = texto.substring(posicaoNome + 7);
+        //guarda o texto "name":" que vem antes do nome do jogo.
+        String chaveNome = "name\":\"";
+
+        //guarda a posição no índice antes do inicio do nome do jogo
+        int posicaoNome = texto.indexOf(chaveNome);
+
+        //vai cortar tudo o que vem antes do nome do jogo
+        String pedacoNome = texto.substring(posicaoNome + chaveNome.length());
+
+        //acha a posição da aspa
         int fimNome = pedacoNome.indexOf("\"");
 
-
+        //vai filtrar o nome completo do jogo, começando por 0 e terminando no fimNome
         String nome = pedacoNome.substring(0, fimNome);
 
 
-        int posicao = texto.indexOf("final_formatted");
+        //guarda o texto final_formatted":" que vem antes do preço do jogo.
+        String chavePreco = "final_formatted\":\"";
 
-        if (posicao < 0) {
+        //armazena a posição de onde começa o "final_formatted"(se não achar, devolve -1)
+        int posicaoPreco = texto.indexOf(chavePreco);
+
+        //pega jogo que não tem preço
+        if (posicaoPreco < 0) {
+
+            //instancia um objeto do tipo Jogo, com os atributos do nome e o jogo sem preco, sem desconto
             Jogo achado2 = new Jogo();
             achado2.nome = nome;
             achado2.preco = "Sem preço";
 
+            //retorna o objeto inteiro e volta pro main
             return achado2;
         }
 
-        String pedacoDesconto = texto.substring(posicaoDesconto + 18);
+        //vai cortar tudo o que vem antes do preco do jogo
+        String pedacoPreco = texto.substring(posicaoPreco + chavePreco.length());
+
+        //acha a posição da aspa
+        int fimPreco = pedacoPreco.indexOf("\"");
+
+        //vai filtrar o preco do jogo, começando por 0 e terminando no fimPreco
+        String preco = pedacoPreco.substring(0, fimPreco);
+
+
+        //guarda o texto "discount_percent": que vem antes do desconto do jogo.
+        String chaveDesconto = "discount_percent\":";
+
+        //guarda a posição no índice antes do inicio do desconto do jogo
+        int posicaoDesconto = texto.indexOf(chaveDesconto);
+
+        //vai cortar tudo o que vem antes do desconto do jogo
+        String pedacoDesconto = texto.substring(posicaoDesconto + chaveDesconto.length());
+
+        //ele acha a posição da vírgula, número vem sem aspa no JSON
         int fimDesconto = pedacoDesconto.indexOf(",");
+
+        //vai filtrar o desconto do jogo, começando por 0 e terminando no fimDesconto
         String desconto = pedacoDesconto.substring(0, fimDesconto);
 
-
-        String pedacoPreco = texto.substring(posicao);
-
-        int inicioPreco = pedacoPreco.indexOf("R");
-        int fimPreco = pedacoPreco.indexOf("}") - 1;
-
+        //instancia um objeto do tipo Jogo, com os atributos do nome e o jogo com preco
         Jogo achado = new Jogo();
         achado.nome = nome;
-        achado.preco = pedacoPreco.substring(inicioPreco, fimPreco);
+        achado.preco = preco;
+
+        //transforma o desconto de String pra int
         achado.desconto = Integer.parseInt(desconto);
 
+        //retorna o objeto inteiro e volta pro main
         return achado;
 
 
