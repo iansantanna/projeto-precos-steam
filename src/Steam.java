@@ -47,6 +47,7 @@ public class Steam {
         Jogo achado = new Jogo();
         achado.nome = nome;
         achado.preco = pedacoPreco.substring(inicioPreco, fimPreco);
+        achado.desconto = Integer.parseInt(desconto);
 
         return achado;
 

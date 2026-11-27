@@ -5,7 +5,7 @@ public class Main {
 
         for (int i = 0; i < jogos.length; i++) {
             Jogo resultado = Steam.buscarJogo(jogos[i]);
-            System.out.println(resultado.nome + " - " + resultado.preco);
+            System.out.println(resultado.nome + " - " + resultado.preco + " - " + resultado.desconto + "%");
         }
 
 
