@@ -3,20 +3,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-public class Teste {
-    public static void main(String[] args) throws Exception {
-
-
-        String[] jogos = {"1174180", "570", "1057090"};
-
-        for (int i = 0; i < jogos.length; i++) {
-            System.out.println(buscarPreco(jogos[i]));
-        }
-
-
-    }
-
-    public static String buscarPreco(String idJogo) throws Exception {
+public class Steam {
+    public static Jogo buscarJogo(String idJogo) throws Exception {
         String endereco = "https://store.steampowered.com/api/appdetails?appids=" + idJogo + "&cc=br";
 
 
@@ -25,12 +13,11 @@ public class Teste {
         HttpResponse<String> resposta = navegador.send(pedido, HttpResponse.BodyHandlers.ofString());
 
 
-        int codigo = resposta.statusCode();
         String texto = resposta.body();
         int posicaoNome = texto.indexOf("name\":\"");
 
         String pedacoNome = texto.substring(posicaoNome + 7);
-        int fimNome = pedacoNome.indexOf("\"" );
+        int fimNome = pedacoNome.indexOf("\"");
 
         String nome = pedacoNome.substring(0, fimNome);
 
@@ -38,16 +25,23 @@ public class Teste {
         int posicao = texto.indexOf("final_formatted");
 
         if (posicao < 0) {
-            return nome + " - " + "Sem preço";
+            Jogo achado2 = new Jogo();
+            achado2.nome = nome;
+            achado2.preco = "Sem preço";
+
+            return achado2;
         }
 
-        String pedaco = texto.substring((posicao));
+        String pedacoPreco = texto.substring(posicao);
 
+        int inicioPreco = pedacoPreco.indexOf("R");
+        int fimPreco = pedacoPreco.indexOf("}") - 1;
 
+        Jogo achado = new Jogo();
+        achado.nome = nome;
+        achado.preco = pedacoPreco.substring(inicioPreco, fimPreco);
 
-        int inicioPreco = pedaco.indexOf("R");
-        int fimPreco = pedaco.indexOf("}") - 1;
-        return nome + " - " + pedaco.substring(inicioPreco, fimPreco);
+        return achado;
 
 
     }
