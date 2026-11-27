@@ -15,9 +15,11 @@ public class Steam {
 
         String texto = resposta.body();
         int posicaoNome = texto.indexOf("name\":\"");
+        int posicaoDesconto = texto.indexOf("discount_percent");
 
         String pedacoNome = texto.substring(posicaoNome + 7);
         int fimNome = pedacoNome.indexOf("\"");
+
 
         String nome = pedacoNome.substring(0, fimNome);
 
@@ -31,6 +33,11 @@ public class Steam {
 
             return achado2;
         }
+
+        String pedacoDesconto = texto.substring(posicaoDesconto + 18);
+        int fimDesconto = pedacoDesconto.indexOf(",");
+        String desconto = pedacoDesconto.substring(0, fimDesconto);
+
 
         String pedacoPreco = texto.substring(posicao);
 
