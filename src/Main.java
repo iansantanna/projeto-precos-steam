@@ -2,7 +2,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         //vetor que armazena o ID dos jogos
-        String[] jogos = {"1174180", "571", "1057090"};
+        String[] jogos = {"1174180", "892970", "1057090"};
 
         //for que percorre o vetor com o ID dos jogos
         for (int i = 0; i < jogos.length; i++) {
@@ -15,7 +15,7 @@ public class Main {
 
                 System.out.println(resultado.nome);
 
-            } else {
+            } else if (resultado.desconto > 0) {
 
                 //imprime de forma organizada o nome, preço e desconto do jogo
                 System.out.println(resultado.nome + " - " + resultado.preco + " - " + resultado.desconto + "%");
