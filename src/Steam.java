@@ -4,6 +4,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 public class Steam {
+
+    //constante para usar caso o ID do jogo seja inválido
+    public static final String ID_DO_JOGO_INVALIDO = "ID inválido";
+
     public static Jogo buscarJogo(String idJogo) throws Exception {
 
         //endereco -> API da steam que busca informações dos jogos
@@ -29,6 +33,15 @@ public class Steam {
 
         //guarda a posição no índice antes do inicio do nome do jogo
         int posicaoNome = texto.indexOf(chaveNome);
+
+        if (posicaoNome < 0) {
+            Jogo jogo = new Jogo();
+
+            //atrela o nome do jogo a variável ID_DO_JOGO_INVALIDO
+            jogo.nome = ID_DO_JOGO_INVALIDO;
+
+            return jogo;
+        }
 
         //vai cortar tudo o que vem antes do nome do jogo
         String pedacoNome = texto.substring(posicaoNome + chaveNome.length());
