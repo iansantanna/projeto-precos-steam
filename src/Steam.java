@@ -109,4 +109,39 @@ public class Steam {
 
 
     }
+
+    public static void buscarPromocoes() throws Exception {
+
+        String endereco = "https://store.steampowered.com/api/featuredcategories?cc=br";
+        HttpClient navegador = HttpClient.newHttpClient();
+        HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco)).build();
+        HttpResponse<String> resposta = navegador.send(pedido, HttpResponse.BodyHandlers.ofString());
+
+        //bloco de filtros dos nomes que vão buscar
+        String texto = resposta.body();
+        String chaveNome = "name\":\"";
+        String chavePromo1 = "specials";
+        String chavePromo2 = "coming_soon";
+
+        //bloco dos filtros para saber o índice
+        int posicaoPromo1 = texto.indexOf(chavePromo1);
+        int posicaoPromo2 = texto.indexOf(chavePromo2);
+        String secaoPromocoes = texto.substring(posicaoPromo1, posicaoPromo2);
+        int posicaoNome = secaoPromocoes.indexOf(chaveNome);
+
+        //repetição while para buscar os jogos em promoção
+        while(posicaoNome >= 0){
+
+            //bloco de corte dos nomes dos jogos, eliminando qualquer coisa que não seja o nome dos jogos em promo
+            String pedacoNome = secaoPromocoes.substring(posicaoNome + chaveNome.length());
+            int fimNome = pedacoNome.indexOf("\"");
+            String nome = pedacoNome.substring(0, fimNome);
+
+            System.out.println(nome);
+
+            posicaoNome = secaoPromocoes.indexOf(chaveNome, posicaoNome + 1);
+
+        }
+
+    }
 }
