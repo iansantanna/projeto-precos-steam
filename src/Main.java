@@ -21,7 +21,7 @@ public class Main {
 //                System.out.println(resultado.nome + " - " + resultado.preco + " - " + resultado.desconto + "%");
 //            }
 
-        Steam.buscarPromocoes();
+        Steam.buscarPromoEspeciais();
 
         }
     }
