@@ -117,41 +117,45 @@ public class Steam {
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco)).build();
         HttpResponse<String> resposta = navegador.send(pedido, HttpResponse.BodyHandlers.ofString());
 
-        //bloco de filtros dos nomes que vão buscar
         String texto = resposta.body();
-        String chaveNome = "name\":\"";
-        String chavePromo1 = "specials";
-        String chavePromo2 = "coming_soon";
-        String items = "items";
-        String desconto = "discount_percent\":";
 
-        //bloco dos filtros para saber o índice
-        int posicaoPromo1 = texto.indexOf(chavePromo1);
-        int posicaoPromo2 = texto.indexOf(chavePromo2);
+        //palavras chave para buscar no texto
+        String chaveName = "name\":\"";
+        String chaveSpecials = "specials";
+        String chaveComingSoon = "coming_soon";
+        String chaveItems = "items";
+        String chaveDiscountPercent = "discount_percent\":";
 
-        int posicaoItems = texto.indexOf(items, posicaoPromo1);
+        //filtros para saber as posições das chaves
+        int posicaoSpecials = texto.indexOf(chaveSpecials);
+        int posicaoComingSoon = texto.indexOf(chaveComingSoon);
+        int posicaoItems = texto.indexOf(chaveItems, posicaoSpecials);
 
-        String secaoPromocoes = texto.substring(posicaoItems, posicaoPromo2);
-        int posicaoNome = secaoPromocoes.indexOf(chaveNome);
+        //corte pegando a posição inicial de "items" até a posição inicial de "coming_soon" e a posição de "name" dentro desse corte
+        String listaItems = texto.substring(posicaoItems, posicaoComingSoon);
+        int posicaoName = listaItems.indexOf(chaveName);
 
-        //repetição while para buscar os jogos em promoção
-        while(posicaoNome >= 0){
+        //verificação para saber se o while achou ou não a posição da variável "posicaoName"
+        final int NAO_ACHOU_POSICAO = -1;
 
-            //bloco de corte dos nomes dos jogos, eliminando qualquer coisa que não seja o nome dos jogos em promo
-            String pedacoNome = secaoPromocoes.substring(posicaoNome + chaveNome.length());
-            int fimNome = pedacoNome.indexOf("\"");
-            String nome = pedacoNome.substring(0, fimNome);
+        while(posicaoName != NAO_ACHOU_POSICAO) {
 
-            int posicaoDesconto = secaoPromocoes.indexOf(desconto, posicaoNome);
-            String pedacoDesconto = secaoPromocoes.substring(posicaoDesconto + desconto.length());
-            int fimDesconto = pedacoDesconto.indexOf(",");
-            String descontoFinal = pedacoDesconto.substring(0, fimDesconto);
+            //corta tudo que vem antes do nome do jogo, procura o caractere onde termina o nome do jogo e corta o nome completo
+            String corteAntesNomeJogo = listaItems.substring(posicaoName + chaveName.length());
+            int fimDoNomeJogo = corteAntesNomeJogo.indexOf("\"");
+            String nomeJogoCompleto = corteAntesNomeJogo.substring(0, fimDoNomeJogo);
+
+            //corta tudo que vem antes do número do desconto, procura o caractere onde termina o desconto e corta ele completo
+            int posicaoDiscountPercent = listaItems.indexOf(chaveDiscountPercent, posicaoName);
+            String corteAntesNumeroDesconto = listaItems.substring(posicaoDiscountPercent + chaveDiscountPercent.length());
+            int fimDoNumeroDesconto = corteAntesNumeroDesconto.indexOf(",");
+            String desconto = corteAntesNumeroDesconto.substring(0, fimDoNumeroDesconto);
 
 
-            System.out.println(nome + " - " + descontoFinal + "%");
+            System.out.println(nomeJogoCompleto + " - " + desconto + "%");
 
-            //esse +1 serve pra sempre atualizar a posição, pra não imprimir um loop infinito com SPECIALS
-            posicaoNome = secaoPromocoes.indexOf(chaveNome, posicaoNome + 1);
+            //esse +1 serve pra sempre atualizar a posição, para não entrar em loop e imprimir o primeiro nome que encontrar repetidamente
+            posicaoName = listaItems.indexOf(chaveName, posicaoName + 1);
 
         }
 
