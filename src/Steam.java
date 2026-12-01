@@ -123,13 +123,13 @@ public class Steam {
         String chavePromo1 = "specials";
         String chavePromo2 = "coming_soon";
         String items = "items";
+        String desconto = "discount_percent\":";
 
         //bloco dos filtros para saber o índice
         int posicaoPromo1 = texto.indexOf(chavePromo1);
         int posicaoPromo2 = texto.indexOf(chavePromo2);
 
         int posicaoItems = texto.indexOf(items, posicaoPromo1);
-
 
         String secaoPromocoes = texto.substring(posicaoItems, posicaoPromo2);
         int posicaoNome = secaoPromocoes.indexOf(chaveNome);
@@ -142,7 +142,13 @@ public class Steam {
             int fimNome = pedacoNome.indexOf("\"");
             String nome = pedacoNome.substring(0, fimNome);
 
-            System.out.println(nome);
+            int posicaoDesconto = secaoPromocoes.indexOf(desconto, posicaoNome);
+            String pedacoDesconto = secaoPromocoes.substring(posicaoDesconto + desconto.length());
+            int fimDesconto = pedacoDesconto.indexOf(",");
+            String descontoFinal = pedacoDesconto.substring(0, fimDesconto);
+
+
+            System.out.println(nome + " - " + descontoFinal + "%");
 
             //esse +1 serve pra sempre atualizar a posição, pra não imprimir um loop infinito com SPECIALS
             posicaoNome = secaoPromocoes.indexOf(chaveNome, posicaoNome + 1);
