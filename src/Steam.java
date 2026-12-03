@@ -94,6 +94,7 @@ public class Steam {
         String chaveComingSoon = "coming_soon";
         String chaveItems = "items";
         String chaveDiscountPercent = "discount_percent\":";
+        String chaveFinalPrice = "final_price\":";
 
         //filtros para saber as posições das chaves
         int posicaoSpecials = texto.indexOf(chaveSpecials);
@@ -111,13 +112,18 @@ public class Steam {
             int fimNomeDoJogo = corteAntesNomeJogo.indexOf("\"");
             String nomeJogoCompleto = corteAntesNomeJogo.substring(0, fimNomeDoJogo);
 
+            int posicaoFinalPrice = listaItems.indexOf(chaveFinalPrice, posicaoName);
+            String corteAntesPrecoFinalJogo = listaItems.substring(posicaoFinalPrice + chaveFinalPrice.length());
+            int fimPrecoFinalDoJogo =  corteAntesPrecoFinalJogo.indexOf(",");
+            String precoFinalDoJogo = corteAntesPrecoFinalJogo.substring(0, fimPrecoFinalDoJogo);
+
             //corta tudo que vem antes do número do desconto, procura o caractere onde termina o desconto e corta ele completo
             int posicaoDiscountPercent = listaItems.indexOf(chaveDiscountPercent, posicaoName);
             String corteAntesNumeroDesconto = listaItems.substring(posicaoDiscountPercent + chaveDiscountPercent.length());
             int fimNumeroDoDesconto = corteAntesNumeroDesconto.indexOf(",");
             String desconto = corteAntesNumeroDesconto.substring(0, fimNumeroDoDesconto);
 
-            System.out.println(nomeJogoCompleto + " - " + desconto + "%");
+            System.out.println(nomeJogoCompleto + " - " + desconto + "% - " + precoFinalDoJogo);
 
             //esse +1 serve pra sempre atualizar a posição, para não entrar em loop e imprimir o primeiro nome que encontrar repetidamente
             posicaoName = listaItems.indexOf(chaveName, posicaoName + 1);

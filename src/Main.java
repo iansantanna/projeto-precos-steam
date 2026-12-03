@@ -21,8 +21,8 @@ public class Main {
 //                System.out.println(resultado.nome + " - " + resultado.preco + " - " + resultado.desconto + "%");
 //            }
 
-        //Steam.buscarPromoEspeciais();
-        System.out.println(Steam.buscarJogo("4080220").nome + "-" + Steam.buscarJogo("4080220").desconto);
+
+        Steam.buscarPromoEspeciais();
 
         }
     }
