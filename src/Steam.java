@@ -81,12 +81,12 @@ public class Steam {
 
     public static void buscarPromoEspeciais() throws Exception {
 
-        String enderecoDetalhesDoJogo = "https://store.steampowered.com/api/featuredcategories?cc=br";
+        String enderecoDetalhesCategoriasDaLoja = "https://store.steampowered.com/api/featuredcategories?cc=br";
         HttpClient navegadorDoCodigo = HttpClient.newHttpClient();
-        HttpRequest pedidoDetalhesDoJogo = HttpRequest.newBuilder(URI.create(enderecoDetalhesDoJogo)).build();
-        HttpResponse<String> respostaDetalhesDoJogo = navegadorDoCodigo.send(pedidoDetalhesDoJogo, HttpResponse.BodyHandlers.ofString());
+        HttpRequest pedidoDetalhesCategoriasDaLoja = HttpRequest.newBuilder(URI.create(enderecoDetalhesCategoriasDaLoja)).build();
+        HttpResponse<String> respostaDetalhesCategoriasDaLoja = navegadorDoCodigo.send(pedidoDetalhesCategoriasDaLoja, HttpResponse.BodyHandlers.ofString());
 
-        String texto = respostaDetalhesDoJogo.body();
+        String textoJsonDetalhesCategoriasDaLoja = respostaDetalhesCategoriasDaLoja.body();
 
         //palavras chave para buscar no texto
         String chaveName = "name\":\"";
@@ -97,12 +97,12 @@ public class Steam {
         String chaveFinalPrice = "final_price\":";
 
         //filtros para saber as posições das chaves
-        int posicaoSpecials = texto.indexOf(chaveSpecials);
-        int posicaoComingSoon = texto.indexOf(chaveComingSoon);
-        int posicaoItems = texto.indexOf(chaveItems, posicaoSpecials);
+        int posicaoSpecials = textoJsonDetalhesCategoriasDaLoja.indexOf(chaveSpecials);
+        int posicaoComingSoon = textoJsonDetalhesCategoriasDaLoja.indexOf(chaveComingSoon);
+        int posicaoItems = textoJsonDetalhesCategoriasDaLoja.indexOf(chaveItems, posicaoSpecials);
 
         //corte pegando a posição inicial de "items" até a posição inicial de "coming_soon" e a posição de "name" dentro desse corte
-        String listaItems = texto.substring(posicaoItems, posicaoComingSoon);
+        String listaItems = textoJsonDetalhesCategoriasDaLoja.substring(posicaoItems, posicaoComingSoon);
         int posicaoName = listaItems.indexOf(chaveName);
 
         while (posicaoName != NAO_ACHOU_POSICAO) {
