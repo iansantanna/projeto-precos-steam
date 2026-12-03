@@ -30,7 +30,7 @@ public class Steam {
         //procura as posições das chaves
         int posicaoName = textoJsonDetalhesDoJogo.indexOf(chaveName);
         int posicaoFinalFormatted = textoJsonDetalhesDoJogo.indexOf(chaveFinalFormatted);
-        int posicaoDiscountPercent = textoJsonDetalhesDoJogo .indexOf(chaveDiscountPercent);
+        int posicaoDiscountPercent = textoJsonDetalhesDoJogo.indexOf(chaveDiscountPercent);
 
         if (posicaoName == NAO_ACHOU_POSICAO) {
 
@@ -57,12 +57,12 @@ public class Steam {
         }
 
         //corta antes do preço do jogo, procura onde termina e retorna o preço limpo do jogo
-        String corteAntesPrecoJogo = textoJsonDetalhesDoJogo .substring(posicaoFinalFormatted + chaveFinalFormatted.length());
+        String corteAntesPrecoJogo = textoJsonDetalhesDoJogo.substring(posicaoFinalFormatted + chaveFinalFormatted.length());
         int fimPrecoDoJogo = corteAntesPrecoJogo.indexOf("\"");
         String precoDoJogo = corteAntesPrecoJogo.substring(0, fimPrecoDoJogo);
 
         //corta antes do desconto do jogo, procura onde termina e retorna o desconto limpo do jogo
-        String corteAntesDescontoJogo = textoJsonDetalhesDoJogo .substring(posicaoDiscountPercent + chaveDiscountPercent.length());
+        String corteAntesDescontoJogo = textoJsonDetalhesDoJogo.substring(posicaoDiscountPercent + chaveDiscountPercent.length());
         int fimDescontoDoJogo = corteAntesDescontoJogo.indexOf(",");
         String descontoDoJogo = corteAntesDescontoJogo.substring(0, fimDescontoDoJogo);
 
@@ -105,17 +105,21 @@ public class Steam {
         String listaItems = texto.substring(posicaoItems, posicaoComingSoon);
         int posicaoName = listaItems.indexOf(chaveName);
 
-        while(posicaoName != NAO_ACHOU_POSICAO) {
+        while (posicaoName != NAO_ACHOU_POSICAO) {
 
             //corta tudo que vem antes do nome do jogo, procura o caractere onde termina o nome do jogo e corta o nome completo
             String corteAntesNomeJogo = listaItems.substring(posicaoName + chaveName.length());
             int fimNomeDoJogo = corteAntesNomeJogo.indexOf("\"");
             String nomeJogoCompleto = corteAntesNomeJogo.substring(0, fimNomeDoJogo);
 
+            //procura a posição de final price dentro da listaItems, corta o que vem antes da chave, procura onde termina e corta tudo que vem depois
             int posicaoFinalPrice = listaItems.indexOf(chaveFinalPrice, posicaoName);
             String corteAntesPrecoFinalJogo = listaItems.substring(posicaoFinalPrice + chaveFinalPrice.length());
-            int fimPrecoFinalDoJogo =  corteAntesPrecoFinalJogo.indexOf(",");
-            String precoFinalDoJogo = corteAntesPrecoFinalJogo.substring(0, fimPrecoFinalDoJogo);
+            int fimPrecoFinalDoJogo = corteAntesPrecoFinalJogo.indexOf(",");
+            String precoFinalDoJogoNoJson = corteAntesPrecoFinalJogo.substring(0, fimPrecoFinalDoJogo);
+
+            int precoFinalConvertidoDoJogo = Integer.parseInt(precoFinalDoJogoNoJson);
+            double precoFinalDoJogo = precoFinalConvertidoDoJogo / 100.0;
 
             //corta tudo que vem antes do número do desconto, procura o caractere onde termina o desconto e corta ele completo
             int posicaoDiscountPercent = listaItems.indexOf(chaveDiscountPercent, posicaoName);
