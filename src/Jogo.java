@@ -4,7 +4,7 @@
 public class Jogo {
 
     //preco serve pra guardar o preco do jogo em R$(quando não tem preço, retorna "sem preço"
-    String preco;
+    double preco;
 
     String nome;
 

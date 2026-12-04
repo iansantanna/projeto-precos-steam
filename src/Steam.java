@@ -2,6 +2,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 
 public class Steam {
 
@@ -10,6 +11,7 @@ public class Steam {
 
     //verificação para saber se achou ou não a posição de uma variavel
     private static final int NAO_ACHOU_POSICAO = -1;
+    public static final double SEM_PRECO = - 1;
 
     public static Jogo buscarJogo(String idJogo) throws Exception {
 
@@ -26,11 +28,15 @@ public class Steam {
         String chaveName = "name\":\"";
         String chaveDiscountPercent = "discount_percent\":";
         String chaveFinalFormatted = "final_formatted\":\"";
+        String chaveFinal = "final\":";
+        String chaveIsFree = "is_free\":true";
 
         //procura as posições das chaves
         int posicaoName = textoJsonDetalhesDoJogo.indexOf(chaveName);
         int posicaoFinalFormatted = textoJsonDetalhesDoJogo.indexOf(chaveFinalFormatted);
         int posicaoDiscountPercent = textoJsonDetalhesDoJogo.indexOf(chaveDiscountPercent);
+        int posicaoFinal = textoJsonDetalhesDoJogo.indexOf(chaveFinal);
+        int posicaoIsFree = textoJsonDetalhesDoJogo.indexOf(chaveIsFree);
 
         if (posicaoName == NAO_ACHOU_POSICAO) {
 
@@ -51,20 +57,26 @@ public class Steam {
             //instancia um novo objeto e retorna "sem preço" no terminal se não achar a posição de chaveFinalFormatted
             Jogo jogoSemPreco = new Jogo();
             jogoSemPreco.nome = nomeDoJogo;
-            jogoSemPreco.preco = "Sem preço";
+            jogoSemPreco.preco = SEM_PRECO;
 
             return jogoSemPreco;
         }
 
         //corta antes do preço do jogo, procura onde termina e retorna o preço limpo do jogo
-        String corteAntesPrecoJogo = textoJsonDetalhesDoJogo.substring(posicaoFinalFormatted + chaveFinalFormatted.length());
-        int fimPrecoDoJogo = corteAntesPrecoJogo.indexOf("\"");
-        String precoDoJogo = corteAntesPrecoJogo.substring(0, fimPrecoDoJogo);
+        //String corteAntesPrecoJogo = textoJsonDetalhesDoJogo.substring(posicaoFinalFormatted + chaveFinalFormatted.length());
+       // int fimPrecoDoJogo = corteAntesPrecoJogo.indexOf("\"");
+        //String precoDoJogo = corteAntesPrecoJogo.substring(0, fimPrecoDoJogo);
 
         //corta antes do desconto do jogo, procura onde termina e retorna o desconto limpo do jogo
         String corteAntesDescontoJogo = textoJsonDetalhesDoJogo.substring(posicaoDiscountPercent + chaveDiscountPercent.length());
         int fimDescontoDoJogo = corteAntesDescontoJogo.indexOf(",");
         String descontoDoJogo = corteAntesDescontoJogo.substring(0, fimDescontoDoJogo);
+
+
+        String corteAntesPrecoFinalJogo = textoJsonDetalhesDoJogo.substring(posicaoFinal + chaveFinal.length());
+        int fimPrecoFinalJogo = corteAntesPrecoFinalJogo.indexOf(",");
+        String precoFinalDoJogo = corteAntesPrecoFinalJogo.substring(0, fimPrecoFinalJogo);
+        double precoDoJogo = Integer.parseInt(precoFinalDoJogo) / 100.0;
 
         //se passar em todas as verificações, instancia um jogo com ID válido e preço
         Jogo jogoValidoComPreco = new Jogo();
@@ -79,7 +91,7 @@ public class Steam {
 
     }
 
-    public static void buscarPromoEspeciais() throws Exception {
+    public static ArrayList<Jogo> buscarPromoEspeciais() throws Exception {
 
         String enderecoDetalhesCategoriasDaLoja = "https://store.steampowered.com/api/featuredcategories?cc=br";
         HttpClient navegadorDoCodigo = HttpClient.newHttpClient();
@@ -105,6 +117,8 @@ public class Steam {
         String listaItems = textoJsonDetalhesCategoriasDaLoja.substring(posicaoItems, posicaoComingSoon);
         int posicaoName = listaItems.indexOf(chaveName);
 
+        ArrayList<Jogo> listaJogos = new ArrayList<>();
+
         while (posicaoName != NAO_ACHOU_POSICAO) {
 
             //corta tudo que vem antes do nome do jogo, procura o caractere onde termina o nome do jogo e corta o nome completo
@@ -127,12 +141,17 @@ public class Steam {
             int fimNumeroDoDesconto = corteAntesNumeroDesconto.indexOf(",");
             String desconto = corteAntesNumeroDesconto.substring(0, fimNumeroDoDesconto);
 
-            System.out.println(nomeJogoCompleto + " - " + desconto + "% - " + precoFinalDoJogo);
+            Jogo jogoCompletoMontando = new Jogo();
+            jogoCompletoMontando.nome = nomeJogoCompleto;
+            jogoCompletoMontando.preco = precoFinalDoJogo;
+            jogoCompletoMontando.desconto = Integer.parseInt(desconto);
+            listaJogos.add(jogoCompletoMontando);
 
             //esse +1 serve pra sempre atualizar a posição, para não entrar em loop e imprimir o primeiro nome que encontrar repetidamente
             posicaoName = listaItems.indexOf(chaveName, posicaoName + 1);
 
         }
+        return listaJogos;
 
     }
 }
